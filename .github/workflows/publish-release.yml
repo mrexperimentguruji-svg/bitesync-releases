@@ -18,7 +18,7 @@ jobs:
       TAG: v2.0.0
       TITLE: "BiteSync v2.0.0"
       UPLOAD_BRANCH: upload-tmp-v200
-      EXPECTED_SHA256: "1bfd27cb23660675ae0e1bb55900bab9295450fd6b14c9f4d84a9772bc87099c"
+      EXPECTED_SHA256: "f2463ec73743a3ba4a2e2c028f285d8bd3de993778096d2c1f0d980c39f589c1"
     steps:
       - name: Check out temporary APK branch
         uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
             --repo "${{ github.repository }}" \
             --target main \
             --title "$TITLE" \
-            --notes "Official BiteSync v2.0.0 launch release (build 33, 77.6 MB, SHA-256: \`$EXPECTED_SHA256\`)." \
+            --notes "Official BiteSync v2.0.0 launch release (build 34, 77.6 MB, SHA-256: \`$EXPECTED_SHA256\`)." \
             --latest
 
       - name: Remove temporary upload branch
