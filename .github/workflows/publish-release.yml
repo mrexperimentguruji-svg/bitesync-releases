@@ -1,0 +1,42 @@
+﻿name: Publish BiteSync Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v2.0.0
+      TITLE: "BiteSync v2.0.0"
+      APK_URL: "https://www.bitesync.in/BiteSync.apk"
+      EXPECTED_SHA256: "fdd9f56e8fb41cbf2c091725b1958adc3ed17f7def15407380c4e5b27d4b209c"
+    steps:
+      - name: Check if release already exists
+        id: check
+        run: |
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download, verify SHA-256, and publish release
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          curl -fSL "$APK_URL" -o BiteSync.apk
+          echo "$EXPECTED_SHA256  BiteSync.apk" | sha256sum -c -
+          ls -lh BiteSync.apk
+          gh release create "$TAG" BiteSync.apk \
+            --repo "${{ github.repository }}" \
+            --title "$TITLE" \
+            --notes "Official BiteSync v2.0.0 Android APK release (build 29, 77.5 MB, SHA-256 verified)." \
+            --latest
