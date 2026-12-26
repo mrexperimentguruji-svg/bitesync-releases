@@ -17,26 +17,33 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: v2.0.0
       TITLE: "BiteSync v2.0.0"
-      APK_URL: "https://www.bitesync.in/BiteSync.apk"
-      EXPECTED_SHA256: "fdd9f56e8fb41cbf2c091725b1958adc3ed17f7def15407380c4e5b27d4b209c"
+      UPLOAD_BRANCH: upload-tmp-v200
+      EXPECTED_SHA256: "bacde786d62c8c71e627132fcfba099b902e9f5d2574b7dd198b5bf4125facf6"
     steps:
-      - name: Check if release already exists
-        id: check
-        run: |
-          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Check out temporary APK branch
+        uses: actions/checkout@v4
+        with:
+          ref: upload-tmp-v200
+          fetch-depth: 1
 
-      - name: Download, verify SHA-256, and publish release
-        if: steps.check.outputs.exists == 'false'
+      - name: Verify SHA-256, replace old releases, and publish fresh v2.0.0
         run: |
-          curl -fSL "$APK_URL" -o BiteSync.apk
           echo "$EXPECTED_SHA256  BiteSync.apk" | sha256sum -c -
           ls -lh BiteSync.apk
+
+          for old_tag in v2.0.2 v2.0.1 v2.0.0; do
+            gh release delete "$old_tag" --repo "${{ github.repository }}" --yes --cleanup-tag || true
+            gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/$old_tag" >/dev/null 2>&1 || true
+          done
+
           gh release create "$TAG" BiteSync.apk \
             --repo "${{ github.repository }}" \
+            --target main \
             --title "$TITLE" \
-            --notes "Official BiteSync v2.0.0 Android APK release (build 29, 77.5 MB, SHA-256 verified)." \
+            --notes "Official BiteSync v2.0.0 launch release (build 32, 77.6 MB, SHA-256: \`$EXPECTED_SHA256\`)." \
             --latest
+
+      - name: Remove temporary upload branch
+        if: always()
+        run: |
+          gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$UPLOAD_BRANCH" >/dev/null 2>&1 || true
