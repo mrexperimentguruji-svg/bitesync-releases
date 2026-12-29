@@ -15,18 +15,18 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: v2.0.0
-      TITLE: "BiteSync v2.0.0"
-      UPLOAD_BRANCH: upload-tmp-v200
-      EXPECTED_SHA256: "f2463ec73743a3ba4a2e2c028f285d8bd3de993778096d2c1f0d980c39f589c1"
+      TAG: v2.0.1
+      TITLE: "BiteSync v2.0.1"
+      UPLOAD_BRANCH: upload-tmp-v201
+      EXPECTED_SHA256: "83a430d4fa5db710c1f541030b7fc5b852a88a414c782f92ecf45c290c11d45f"
     steps:
       - name: Check out temporary APK branch
         uses: actions/checkout@v4
         with:
-          ref: upload-tmp-v200
+          ref: upload-tmp-v201
           fetch-depth: 1
 
-      - name: Verify SHA-256, replace old releases, and publish fresh v2.0.0
+      - name: Verify SHA-256, replace old releases, and publish fresh v2.0.1
         run: |
           echo "$EXPECTED_SHA256  BiteSync.apk" | sha256sum -c -
           ls -lh BiteSync.apk
@@ -40,7 +40,7 @@ jobs:
             --repo "${{ github.repository }}" \
             --target main \
             --title "$TITLE" \
-            --notes "Official BiteSync v2.0.0 launch release (build 34, 77.6 MB, SHA-256: \`$EXPECTED_SHA256\`)." \
+            --notes "BiteSync v2.0.1 (build 35, 77.6 MB, SHA-256: \`$EXPECTED_SHA256\`): Fixed UTR submission spinner & reopen banner, fixed matching-hours live sync, enabled all chat system notices (cafe suggestions, mismatch warnings, offline/leave notices), deduped mismatch warnings, restored blurred photos on recovered matches, and cleaned up cancelled Duo invites." \
             --latest
 
       - name: Remove temporary upload branch
