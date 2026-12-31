@@ -15,23 +15,23 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: v2.0.4
-      TITLE: "BiteSync v2.0.4"
-      UPLOAD_BRANCH: upload-tmp-v204
-      EXPECTED_SHA256: "522325dcdd1ca04200b3e5cb86d245decaa20271bda331f936f897ea2c4720d0"
+      TAG: v2.0.5
+      TITLE: "BiteSync v2.0.5"
+      UPLOAD_BRANCH: upload-tmp-v205
+      EXPECTED_SHA256: "1ed9666ad1d1190aa22dacae614bf50abca249f9461cda2fcd7f9564309590ee"
     steps:
       - name: Check out temporary APK branch
         uses: actions/checkout@v4
         with:
-          ref: upload-tmp-v204
+          ref: upload-tmp-v205
           fetch-depth: 1
 
-      - name: Verify SHA-256, replace old releases, and publish fresh v2.0.4
+      - name: Verify SHA-256, replace old releases, and publish fresh v2.0.5
         run: |
           echo "$EXPECTED_SHA256  BiteSync.apk" | sha256sum -c -
           ls -lh BiteSync.apk
 
-          for old_tag in v2.0.4 v2.0.3 v2.0.2 v2.0.1 v2.0.0; do
+          for old_tag in v2.0.5 v2.0.4 v2.0.3 v2.0.2 v2.0.1 v2.0.0; do
             gh release delete "$old_tag" --repo "${{ github.repository }}" --yes --cleanup-tag || true
             gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/$old_tag" >/dev/null 2>&1 || true
           done
@@ -40,7 +40,7 @@ jobs:
             --repo "${{ github.repository }}" \
             --target main \
             --title "$TITLE" \
-            --notes "BiteSync v2.0.4 (build 38, 78.2 MB, SHA-256: \`$EXPECTED_SHA256\`): Removed Duo/Trio companion name fields so you can bring any friend(s) and check in with valid ID at the gate, and fixed dynamic group discount badges (-73% Duo, -75% Trio)." \
+            --notes "BiteSync v2.0.5 (build 39, 78.4 MB, SHA-256: \`$EXPECTED_SHA256\`): Fixed ADMIT 2/3 VIP Pass badge, avatar fallback, and pass count/check-in/amount-paid chips; upgraded Book Now FOMO scarcity bar & Group Saver discount cards; fixed 409/429 checkout error alerts." \
             --latest
 
       - name: Remove temporary upload branch
