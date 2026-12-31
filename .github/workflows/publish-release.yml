@@ -15,23 +15,23 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: v2.0.2
-      TITLE: "BiteSync v2.0.2"
-      UPLOAD_BRANCH: upload-tmp-v202
-      EXPECTED_SHA256: "04085f363420914b60d624e4c84a8423a093f1e37954b32188a2f579f54a8f95"
+      TAG: v2.0.3
+      TITLE: "BiteSync v2.0.3"
+      UPLOAD_BRANCH: upload-tmp-v203
+      EXPECTED_SHA256: "a619f62df11700a1fc2018526bd93cc5b59654cd42177b404a12755ae48fcf52"
     steps:
       - name: Check out temporary APK branch
         uses: actions/checkout@v4
         with:
-          ref: upload-tmp-v202
+          ref: upload-tmp-v203
           fetch-depth: 1
 
-      - name: Verify SHA-256, replace old releases, and publish fresh v2.0.2
+      - name: Verify SHA-256, replace old releases, and publish fresh v2.0.3
         run: |
           echo "$EXPECTED_SHA256  BiteSync.apk" | sha256sum -c -
           ls -lh BiteSync.apk
 
-          for old_tag in v2.0.3 v2.0.2 v2.0.1 v2.0.0; do
+          for old_tag in v2.0.4 v2.0.3 v2.0.2 v2.0.1 v2.0.0; do
             gh release delete "$old_tag" --repo "${{ github.repository }}" --yes --cleanup-tag || true
             gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/$old_tag" >/dev/null 2>&1 || true
           done
@@ -40,7 +40,7 @@ jobs:
             --repo "${{ github.repository }}" \
             --target main \
             --title "$TITLE" \
-            --notes "BiteSync v2.0.2 (build 36, 77.8 MB, SHA-256: \`$EXPECTED_SHA256\`): Group pass booking (1–3 passes with friend/partner names & split gate check-in), 'Location Dropping Soon' toggle on ticket passes until venue reveal, and hardened anti-oversell/check-in rules." \
+            --notes "BiteSync v2.0.3 (build 37, 77.8 MB, SHA-256: \`$EXPECTED_SHA256\`): Tiered per-ticket group discounts (Solo ₹599/ea, Duo ₹549/ea • Save ₹100, Trio ₹499/ea • Save ₹300) computed server-side, plus random starting paise cooldown for safer high-concurrency checkouts." \
             --latest
 
       - name: Remove temporary upload branch
