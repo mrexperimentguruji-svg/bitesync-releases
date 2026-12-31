@@ -15,18 +15,18 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: v2.0.3
-      TITLE: "BiteSync v2.0.3"
-      UPLOAD_BRANCH: upload-tmp-v203
-      EXPECTED_SHA256: "a619f62df11700a1fc2018526bd93cc5b59654cd42177b404a12755ae48fcf52"
+      TAG: v2.0.4
+      TITLE: "BiteSync v2.0.4"
+      UPLOAD_BRANCH: upload-tmp-v204
+      EXPECTED_SHA256: "522325dcdd1ca04200b3e5cb86d245decaa20271bda331f936f897ea2c4720d0"
     steps:
       - name: Check out temporary APK branch
         uses: actions/checkout@v4
         with:
-          ref: upload-tmp-v203
+          ref: upload-tmp-v204
           fetch-depth: 1
 
-      - name: Verify SHA-256, replace old releases, and publish fresh v2.0.3
+      - name: Verify SHA-256, replace old releases, and publish fresh v2.0.4
         run: |
           echo "$EXPECTED_SHA256  BiteSync.apk" | sha256sum -c -
           ls -lh BiteSync.apk
@@ -40,7 +40,7 @@ jobs:
             --repo "${{ github.repository }}" \
             --target main \
             --title "$TITLE" \
-            --notes "BiteSync v2.0.3 (build 37, 77.8 MB, SHA-256: \`$EXPECTED_SHA256\`): Tiered per-ticket group discounts (Solo ₹599/ea, Duo ₹549/ea • Save ₹100, Trio ₹499/ea • Save ₹300) computed server-side, plus random starting paise cooldown for safer high-concurrency checkouts." \
+            --notes "BiteSync v2.0.4 (build 38, 78.2 MB, SHA-256: \`$EXPECTED_SHA256\`): Removed Duo/Trio companion name fields so you can bring any friend(s) and check in with valid ID at the gate, and fixed dynamic group discount badges (-73% Duo, -75% Trio)." \
             --latest
 
       - name: Remove temporary upload branch
